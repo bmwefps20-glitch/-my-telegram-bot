@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat Bot</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b1020;
+ color:#fff;
+ font-family:Tahoma,Arial;
+ height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
+.app{
+ width:100%;
+ max-width:480px;
+ height:100vh;
+ max-height:850px;
+ background:#111827;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+header{
+ padding:18px;
+ background:#172033;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid #29334a;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.avatar{
+ width:43px;height:43px;
+ border-radius:14px;
+ background:linear-gradient(135deg,#7165ff,#26b6d5);
+ display:grid;place-items:center;
+ font-size:23px;
+}
+h3{margin:0;font-size:16px}
+.status{color:#40d99b;font-size:11px;margin-top:6px}
+.clear{
+ background:#29334a;
+ color:white;border:0;
+ padding:9px 12px;
+ border-radius:9px;
+ cursor:pointer;
+}
+#messages{
+ flex:1;
+ padding:17px;
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ gap:15px;
+}
+.msg{
+ max-width:85%;
+ padding:12px 14px;
+ border-radius:15px;
+ font-size:14px;
+ line-height:2;
+ overflow-wrap:anywhere;
+}
+.bot{
+ align-self:flex-start;
+ background:#222d43;
+ border-bottom-right-radius:4px;
+}
+.user{
+ align-self:flex-end;
+ background:linear-gradient(135deg,#6658ee,#493bb9);
+ border-bottom-left-radius:4px;
+}
+.time{
+ display:block;
+ font-size:9px;
+ opacity:.6;
+ margin-top:5px;
+}
+.welcome{
+ text-align:center;
+ color:#aab4ca;
+ font-size:12px;
+ margin:10px 0;
+}
+footer{
+ padding:13px;
+ background:#172033;
+ display:flex;
+ gap:9px;
+}
+input{
+ flex:1;
+ min-width:0;
+ background:#263248;
+ color:white;
+ border:1px solid #35435c;
+ border-radius:12px;
+ padding:14px;
+ outline:none;
+ font-size:14px;
+}
+input:focus{border-color:#786bff}
+.send{
+ background:#7062f0;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:0 20px;
+ font-size:15px;
+ cursor:pointer;
+}
+.send:hover{background:#5948dc}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">
+  <div class="avatar">🤖</div>
+  <div>
+   <h3>دستیار هوشمند</h3>
+   <div class="status">● آنلاین</div>
+  </div>
+ </div>
+ <button class="clear" onclick="clearChat()">پاک کردن</button>
+</header>
+
+<div id="messages">
+ <div class="welcome">به دستیار هوشمند خوش اومدی ✨</div>
+</div>
+
+<footer>
+ <input id="input" placeholder="پیامت رو بنویس..." autocomplete="off">
+ <button class="send" onclick="sendMessage()">➤</button>
+</footer>
+
+</div>
+
+<script>
+const messages=document.getElementById("messages");
+const input=document.getElementById("input");
+
+function getTime(){
+ return new Date().toLocaleTimeString("fa-IR",{
+ hour:"2-digit",minute:"2-digit"
+ });
+}
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+
+ const content=document.createElement("div");
+ content.textContent=text;
+
+ const time=document.createElement("span");
+ time.className="time";
+ time.textContent=getTime();
+
+ div.append(content,time);
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function botReply(text){
+ const t=text.toLowerCase().trim();
+
+ if(t.includes("سلام") || t.includes("درود"))
+ return "سلام! خوش اومدی 😍 چطور می‌تونم کمکت کنم؟";
+
+ if(t.includes("خوبی") || t.includes("چطوری"))
+ return "ممنون، من خوبم! تو چطوری؟ 😊";
+
+ if(t.includes("اسمت"))
+ return "من دستیار هوشمند تو هستم 🤖";
+
+ if(t.includes("ساعت"))
+ return "ساعت الان: "+getTime();
+
+ if(t.includes("تاریخ"))
+ return "تاریخ امروز: "+new Date().toLocaleDateString("fa-IR");
+
+ if(t.includes("ممنون") || t.includes("مرسی"))
+ return "خواهش می‌کنم! هر وقت خواستی در خدمتم ❤️";
+
+ if(t.includes("خداحافظ"))
+ return "خداحافظ! امیدوارم روز خوبی داشته باشی 👋";
+
+ if(t.includes("کمک"))
+ return "حتماً! بگو دقیقاً در چه زمینه‌ای به کمک نیاز داری؟";
+
+ if(t.includes("عشق"))
+ return "چه موضوع جالبی! بیشتر برام تعریف کن ❤️";
+
+ return "پیامت رو دریافت کردم! 😊 بیشتر توضیح بده تا بهتر بتونم راهنماییت کنم.";
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+ input.disabled=true;
+
+ setTimeout(()=>{
+  addMessage(botReply(text),"bot");
+  input.disabled=false;
+  input.focus();
+ },600);
+}
+
+function clearChat(){
+ messages.innerHTML="";
+ const welcome=document.createElement("div");
+ welcome.className="welcome";
+ welcome.textContent="گفتگو پاک شد. از نو شروع کنیم! ✨";
+ messages.appendChild(welcome);
+}
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+</script>
+
+</body>
+</html>
